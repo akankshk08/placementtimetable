@@ -11,3 +11,5 @@ playwright-report/
 *.key
 .DS_Store
 *.log
+# downloadable source archives
+*.zip
