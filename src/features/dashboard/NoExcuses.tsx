@@ -3,6 +3,7 @@ import type { StudySession, Task } from "../../api/types";
 import { FIRM_MESSAGES } from "../../lib/constants";
 import { fmtDay, fmtTime, nowMinutes, timeToMinutes } from "../../lib/date";
 import { PriorityTag } from "../../components/ui";
+import { Icon } from "../../components/Icon";
 
 /** NO EXCUSES MODE: firm, honest, never shaming. Incomplete work is always shown. */
 export function NoExcuses({
@@ -30,10 +31,10 @@ export function NoExcuses({
   return (
     <section className="card no-excuses" aria-labelledby="ne-title">
       <div className="row between wrap">
-        <h2 id="ne-title">🛡️ NO EXCUSES MODE</h2>
+        <h2 id="ne-title"><Icon name="shield" size={20} /> NO EXCUSES MODE</h2>
         <div className="ne-stats">
           <span className="chip chip-bad">Days missed target: <strong>{wasted}</strong></span>
-          <span className="chip chip-brand">Streak: <strong>{streak}</strong> 🔥</span>
+          <span className="chip chip-brand">Streak: <strong>{streak}</strong></span>
         </div>
       </div>
       <p className="ne-message">"{clean ? (dayN >= 30 ? "Finish strong. This is the last push." : "Clean slate so far. Keep executing.") : msg}"</p>
@@ -57,7 +58,7 @@ export function NoExcuses({
               <h3 className="small-title">Missed sessions today</h3>
               <ul className="ne-list">
                 {missed.map((s) => (
-                  <li key={s.id}>⏰ {s.title} <span className="tiny muted">{fmtTime(s.start_time)}–{fmtTime(s.end_time)}</span></li>
+                  <li key={s.id}><Icon name="clock" size={14} /> {s.title} <span className="tiny muted">{fmtTime(s.start_time)}–{fmtTime(s.end_time)}</span></li>
                 ))}
               </ul>
             </div>

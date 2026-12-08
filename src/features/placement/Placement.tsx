@@ -6,6 +6,7 @@ import { Empty, ErrorBox, Field, Modal, PageHeader, ProgressBar, Spinner } from 
 import { SECTIONS } from "../../lib/constants";
 import { fmtDay, today } from "../../lib/date";
 import { TopicInput, fieldErrors } from "../../lib/schemas";
+import { Icon } from "../../components/Icon";
 
 const STATUSES: { id: TopicStatus; label: string }[] = [
   { id: "not_started", label: "Not started" },
@@ -34,7 +35,7 @@ export function Placement() {
           const pct = list.length ? Math.round((done / list.length) * 100) : 0;
           return (
             <a key={s.id} href={`#sec-${s.id}`} className="card mini-sec">
-              <span aria-hidden>{s.icon}</span>
+              <Icon name={s.icon} size={22} />
               <strong>{s.name}</strong>
               <span className="big">{pct}%</span>
               <ProgressBar value={pct} tone="good" label={`${s.name} progress`} />
@@ -50,7 +51,7 @@ export function Placement() {
         return (
           <section key={s.id} id={`sec-${s.id}`} className="card stack">
             <div className="row between wrap">
-              <h2 className="card-title">{s.icon} {s.name}</h2>
+              <h2 className="card-title"><Icon name={s.icon} /> {s.name}</h2>
               <div className="row gap-sm small wrap">
                 <span className="c-good">{done} completed</span>
                 <span className="c-warn">{inProg} in progress</span>
@@ -70,8 +71,8 @@ export function Placement() {
                       <div className="topic-main">
                         <strong>{tp.name}</strong>
                         <div className="tiny row gap-sm wrap">
-                          {tp.target_date && <span className={late ? "c-bad" : "muted"}>🎯 {late ? "Overdue: " : "Target "}{fmtDay(tp.target_date)}</span>}
-                          {tp.notes && <span className="muted truncate" title={tp.notes}>📝 {tp.notes}</span>}
+                          {tp.target_date && <span className={late ? "c-bad" : "muted"}><Icon name="target" size={13} /> {late ? "Overdue: " : "Target "}{fmtDay(tp.target_date)}</span>}
+                          {tp.notes && <span className="muted truncate" title={tp.notes}><Icon name="note" size={13} /> {tp.notes}</span>}
                         </div>
                       </div>
                       <div className="seg" role="group" aria-label={`Status of ${tp.name}`}>

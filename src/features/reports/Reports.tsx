@@ -78,11 +78,11 @@ export function Reports() {
           {selected ? (
             <ReportView key={selected.id + selected.generated_at} r={selected} canRefresh={selected.day === m.todayDay} onRefresh={refresh} refreshing={refreshing} />
           ) : day ? (
-            <div className="card"><Empty icon="🔎" title="No report for that day">
+            <div className="card"><Empty icon="search" title="No report for that day">
               <Link className="btn btn-ghost btn-sm" to="/reports">See all reports</Link>
             </Empty></div>
           ) : (
-            <div className="card"><Empty icon="📊" title="No reports yet">
+            <div className="card"><Empty icon="report" title="No reports yet">
               <p className="muted">Complete tasks, follow your timetable and use the focus timer — tonight's report will show exactly what you did.</p>
             </Empty></div>
           )}

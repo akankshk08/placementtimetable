@@ -7,6 +7,7 @@ import { FINAL_MESSAGE, quoteForDay } from "../../lib/constants";
 import { useMission } from "../../lib/mission";
 import { QuickAdd } from "../checklist/QuickAdd";
 import { NoExcuses } from "./NoExcuses";
+import { Icon, type IconName } from "../../components/Icon";
 
 export function Dashboard() {
   const m = useMission();
@@ -54,9 +55,9 @@ export function Dashboard() {
           </h1>
           <blockquote className="quote">"{after ? FINAL_MESSAGE : quoteForDay(dayShown)}"</blockquote>
           <div className="row gap wrap">
-            <Link to="/focus" className="btn btn-primary">⏱️ Start focusing</Link>
-            <Link to="/checklist" className="btn btn-ghost">✅ Today's checklist</Link>
-            {after && <Link to="/challenge" className="btn btn-ghost">🏆 Final report</Link>}
+            <Link to="/focus" className="btn btn-primary"><Icon name="timer" size={16} /> Start focusing</Link>
+            <Link to="/checklist" className="btn btn-ghost"><Icon name="checklist" size={16} /> Today's checklist</Link>
+            {after && <Link to="/challenge" className="btn btn-ghost"><Icon name="trophy" size={16} /> Final report</Link>}
           </div>
         </div>
         <div className="countdown" aria-label={`${remaining} days remaining`}>
@@ -79,11 +80,11 @@ export function Dashboard() {
             <p className="tiny muted">Score so far: {today?.score ?? 0}/100</p>
           </div>
         </div>
-        <StatCard label="Completed today" value={today?.tasksCompleted ?? 0} tone="good" icon="🟢" />
-        <StatCard label="Pending today" value={today?.tasksIncomplete ?? 0} tone="warn" icon="🟡" />
-        <StatCard label="Studied today" value={fmtHours(today?.studyMinutes ?? 0)} sub={`Target ${profile.target_hours}h`} icon="📚" />
-        <StatCard label="Total study hours" value={fmtHours(totalMinutes)} sub="All 30 days" icon="⏳" />
-        <StatCard label="Current streak" value={`${streak?.current ?? 0} 🔥`} sub={`Best: ${streak?.best ?? 0}`} icon="⚡" />
+        <StatCard label="Completed today" value={today?.tasksCompleted ?? 0} tone="good" icon="check" />
+        <StatCard label="Pending today" value={today?.tasksIncomplete ?? 0} tone="warn" icon="pending" />
+        <StatCard label="Studied today" value={fmtHours(today?.studyMinutes ?? 0)} sub={`Target ${profile.target_hours}h`} icon="book" />
+        <StatCard label="Total study hours" value={fmtHours(totalMinutes)} sub="All 30 days" icon="hourglass" />
+        <StatCard label="Current streak" value={`${streak?.current ?? 0} ${(streak?.current ?? 0) === 1 ? "day" : "days"}`} sub={`Best: ${streak?.best ?? 0}`} icon="flame" />
         <div className="card stat stat-wide">
           <div className="w-100">
             <p className="stat-label">Overall 30-day progress</p>
@@ -115,7 +116,7 @@ export function Dashboard() {
               <strong>{next.title}</strong>
             </div>
           ) : (
-            <Empty icon="🗓️" title="No session scheduled right now">
+            <Empty icon="calendar" title="No session scheduled right now">
               <Link to="/timetable" className="btn btn-ghost btn-sm">Plan your timetable</Link>
             </Empty>
           )}
@@ -127,10 +128,10 @@ export function Dashboard() {
   );
 }
 
-function StatCard({ label, value, sub, icon, tone }: { label: string; value: string | number; sub?: string; icon: string; tone?: string }) {
+function StatCard({ label, value, sub, icon, tone }: { label: string; value: string | number; sub?: string; icon: IconName; tone?: string }) {
   return (
     <div className={`card stat ${tone ? `stat-${tone}` : ""}`}>
-      <span className="stat-icon" aria-hidden>{icon}</span>
+      <span className="stat-icon"><Icon name={icon} size={22} /></span>
       <div>
         <p className="stat-label">{label}</p>
         <p className="big">{value}</p>

@@ -8,6 +8,7 @@ import { ErrorBox, Field, PageHeader, Ring, Spinner } from "../../components/ui"
 import { fmtClock, fmtHours, toDay, today } from "../../lib/date";
 import { notify } from "../../lib/notify";
 import { MODES, elapsedOf, useTimer, type Mode, type TimerState } from "./useTimer";
+import { Icon } from "../../components/Icon";
 
 export function FocusRoom() {
   const t = today();
@@ -60,7 +61,7 @@ export function FocusRoom() {
       reset();
       if (completed) {
         setCelebrate(true);
-        notify("Focus session complete! 🎉", "Great work. Take a short break.");
+        notify("Focus session complete!", "Great work. Take a short break.");
       } else toast.success(`Recorded ${Math.round(secs / 60)} minutes of focus.`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save the session. Try again.");
@@ -73,7 +74,7 @@ export function FocusRoom() {
     onFinish.current = (done) => {
       if (MODES[done.mode].isBreak) {
         reset();
-        toast.info("Break over. Back to work! 💪");
+        toast.info("Break over. Back to work!");
         notify("Break over", "Time for the next focus session.");
       } else record(true, done);
     };
@@ -131,9 +132,9 @@ export function FocusRoom() {
           )}
           <div className="row gap center-x wrap">
             {!s.running ? (
-              <button className="btn btn-primary btn-lg" onClick={start}>{s.accumulated > 0 ? "▶ Resume" : "▶ Start"}</button>
+              <button className="btn btn-primary btn-lg" onClick={start}>{s.accumulated > 0 ? "Resume" : "Start"}</button>
             ) : (
-              <button className="btn btn-ghost btn-lg" onClick={pause}>⏸ Pause</button>
+              <button className="btn btn-ghost btn-lg" onClick={pause}>Pause</button>
             )}
             {locked && !isBreak && <button className="btn btn-good" onClick={() => record(false)}>■ End & save {Math.floor(elapsed / 60)} min</button>}
             {locked && <button className="btn btn-ghost" onClick={() => confirm("Discard this session? The time will not be recorded.") && reset()}>Discard</button>}
@@ -169,7 +170,7 @@ export function FocusRoom() {
             <ul className="focus-log">
               {todays.slice().reverse().map((f) => (
                 <li key={f.id}>
-                  <span>{f.completed ? "✅" : "⏹"} {new Date(f.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+                  <span><Icon name={f.completed ? "check" : "clock"} size={14} /> {new Date(f.started_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
                   <span className="muted">{cats.data?.find((c) => c.id === f.category_id)?.name ?? "—"}</span>
                   <strong>{Math.round(f.actual_seconds / 60)} min</strong>
                 </li>
@@ -183,7 +184,7 @@ export function FocusRoom() {
         <div className="celebrate" role="dialog" aria-modal="true" aria-label="Session complete" onClick={() => setCelebrate(false)}>
           <div className="confetti" aria-hidden>{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
           <div className="celebrate-card">
-            <div className="celebrate-emoji" aria-hidden>🎉</div>
+            <div className="celebrate-emoji"><Icon name="check" size={56} /></div>
             <h2>Session complete!</h2>
             <p>That's {Math.max(1, todayDone)} focus session{todayDone > 1 ? "s" : ""} today. One focused hour beats five distracted ones.</p>
             <div className="row gap center-x">

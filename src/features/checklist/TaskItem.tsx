@@ -1,6 +1,7 @@
 import type { Category, Task } from "../../api/types";
 import { CategoryTag, PriorityTag } from "../../components/ui";
 import { fmtDay, fmtTime } from "../../lib/date";
+import { Icon } from "../../components/Icon";
 
 export interface TaskActions {
   toggle(t: Task): void;
@@ -26,8 +27,8 @@ export function TaskItem({ t, cat, actions, showDay, overdueDeadline }: {
         <div className="row gap-sm wrap tiny">
           {cat && <CategoryTag name={cat.name} color={cat.color} />}
           <PriorityTag p={t.priority} />
-          {t.est_minutes > 0 && <span className="muted">⏱ {t.est_minutes} min</span>}
-          {t.deadline && <span className={overdueDeadline && !done ? "c-bad" : "muted"}>⏰ by {fmtTime(t.deadline)}</span>}
+          {t.est_minutes > 0 && <span className="muted"><Icon name="timer" size={13} /> {t.est_minutes} min</span>}
+          {t.deadline && <span className={overdueDeadline && !done ? "c-bad" : "muted"}><Icon name="clock" size={13} /> by {fmtTime(t.deadline)}</span>}
           {showDay && <span className="c-bad">From {fmtDay(t.day)}</span>}
           {t.carried_to && <span className="muted">↪ moved to {fmtDay(t.carried_to)}</span>}
           {t.carried_from && <span className="muted">↩ carried forward</span>}

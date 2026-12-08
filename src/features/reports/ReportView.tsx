@@ -41,7 +41,7 @@ export function StatsBlock({ s }: { s: DayStats }) {
         </div>
         <div>
           <h3 className="small-title c-bad">Missed tasks ({s.missedTasks.length})</h3>
-          {s.missedTasks.length === 0 ? <p className="c-good small">None. Every task completed. 🏆</p> : (
+          {s.missedTasks.length === 0 ? <p className="c-good small">None. Every task completed.</p> : (
             <ul className="plain-list">{s.missedTasks.map((t, i) => <li key={i}>✕ {t.title} <span className="tiny muted">({t.priority})</span></li>)}</ul>
           )}
           <h3 className="small-title">Tasks carried forward ({s.carriedForward.length})</h3>

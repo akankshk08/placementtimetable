@@ -5,6 +5,7 @@ import { fmtDay, fmtHours } from "../../lib/date";
 import { BADGES } from "../../lib/metrics";
 import { useMission } from "../../lib/mission";
 import { buildFinalReport, splitWeeks, summarizeWeek } from "../../lib/weekly";
+import { Icon } from "../../components/Icon";
 
 export function Challenge() {
   const m = useMission();
@@ -28,7 +29,7 @@ export function Challenge() {
           const got = best >= b.need;
           return (
             <div key={b.id} className={`card badge-card ${got ? "earned" : ""}`}>
-              <span className="badge-icon" aria-hidden>{b.icon}</span>
+              <Icon name={b.icon} size={34} className="badge-icon" />
               <strong>{b.name}</strong>
               <span className="tiny muted">{b.desc}</span>
               {got ? <span className="tiny c-good">Unlocked ✓</span> : <ProgressBar value={(Math.min(best, b.need) / b.need) * 100} label={`${b.name} progress`} />}
@@ -36,7 +37,7 @@ export function Challenge() {
           );
         })}
         <div className={`card badge-card ${missionDone ? "earned" : ""}`}>
-          <span className="badge-icon" aria-hidden>🏆</span>
+          <Icon name="trophy" size={34} className="badge-icon" />
           <strong>Mission Complete</strong>
           <span className="tiny muted">Finish all 30 days</span>
           {missionDone ? <span className="tiny c-good">Unlocked ✓</span> : <ProgressBar value={(Math.min(30, Math.max(0, dayN - 1)) / 30) * 100} label="Mission completion" />}

@@ -5,6 +5,7 @@ import type { Category, Profile } from "../../api/types";
 import { Field } from "../../components/ui";
 import { DEFAULT_CATEGORIES, SECTIONS } from "../../lib/constants";
 import { addDays, fmtDay, today } from "../../lib/date";
+import { guessCategory } from "../../lib/guessCategory";
 
 export function Onboarding({ profile }: { profile: Profile }) {
   const qc = useQueryClient();
@@ -62,11 +63,10 @@ export function Onboarding({ profile }: { profile: Profile }) {
     setBusy(true);
     setError("");
     try {
-      const firstCat = cats[0]?.id ?? null;
       const rows = (skip ? [] : tasks)
         .map((t) => t.trim())
         .filter(Boolean)
-        .map((title) => ({ day: today(), title: title.slice(0, 200), category_id: firstCat, priority: "high" }));
+        .map((title) => ({ day: today(), title: title.slice(0, 200), category_id: guessCategory(title, cats)?.id ?? null, priority: "high" }));
       if (rows.length) await backend.insert("tasks", rows);
       await backend.update("profiles", profile.id, { onboarded_at: new Date().toISOString() });
       await qc.invalidateQueries();
@@ -116,7 +116,7 @@ export function Onboarding({ profile }: { profile: Profile }) {
               </Field>
             ))}
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Launching…" : "🚀 Launch Mission"}</button>
+            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Launching…" : "Launch Mission"}</button>
             <button type="button" className="btn btn-ghost btn-block" disabled={busy} onClick={() => finish(undefined, true)}>
               Skip for now
             </button>

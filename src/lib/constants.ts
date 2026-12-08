@@ -1,4 +1,5 @@
 import type { Priority, Section } from "../api/types";
+import type { IconName } from "../components/Icon";
 
 // Colors: dataviz reference categorical palette (light-mode steps), validated
 // in this order for adjacent-pair colour-blind separation on light surfaces.
@@ -14,19 +15,19 @@ export const DEFAULT_CATEGORIES = [
   { name: "Revision & Mock Tests", color: "#ec4647" },
 ];
 
-export const SECTIONS: { id: Section; name: string; icon: string; topics: string[] }[] = [
+export const SECTIONS: { id: Section; name: string; icon: IconName; topics: string[] }[] = [
   {
     id: "dsa",
     name: "DSA",
-    icon: "🧩",
+    icon: "code",
     topics: ["Arrays", "Strings", "Linked Lists", "Stacks and Queues", "Binary Search", "Sorting", "Recursion", "Trees", "Graphs", "Dynamic Programming"],
   },
-  { id: "core", name: "Core Subjects", icon: "🖥️", topics: ["DBMS", "Operating Systems", "Computer Networks", "OOP", "SQL"] },
-  { id: "aptitude", name: "Aptitude", icon: "🧮", topics: ["Quantitative Aptitude", "Logical Reasoning", "Verbal Ability"] },
+  { id: "core", name: "Core Subjects", icon: "monitor", topics: ["DBMS", "Operating Systems", "Computer Networks", "OOP", "SQL"] },
+  { id: "aptitude", name: "Aptitude", icon: "calculator", topics: ["Quantitative Aptitude", "Logical Reasoning", "Verbal Ability"] },
   {
     id: "interview",
     name: "Interview Preparation",
-    icon: "🎯",
+    icon: "users",
     topics: ["Technical Interview Questions", "HR Questions", "Resume Preparation", "Project Explanation", "Mock Interviews"],
   },
 ];

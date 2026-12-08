@@ -4,6 +4,7 @@ import { Empty, ErrorBox, PageHeader, Spinner } from "../../components/ui";
 import { fmtDay, fmtHours } from "../../lib/date";
 import { useMission } from "../../lib/mission";
 import { compareWeeks, splitWeeks, suggestionsFor, summarizeWeek } from "../../lib/weekly";
+import { Icon } from "../../components/Icon";
 
 function Delta({ v, unit }: { v: number; unit: string }) {
   if (v === 0) return <span className="muted">no change</span>;
@@ -22,7 +23,7 @@ export function Weekly() {
     return (
       <div className="stack-lg">
         <PageHeader title="Weekly Analytics" />
-        <div className="card"><Empty icon="📈" title="Your first week starts on Day 1">
+        <div className="card"><Empty icon="trend" title="Your first week starts on Day 1">
           <p className="muted">Weekly analysis appears as soon as you start recording activity.</p>
         </Empty></div>
       </div>
@@ -93,11 +94,11 @@ export function Weekly() {
 
       <div className="grid-2">
         <section className="card stack">
-          <h2 className="card-title c-bad">⚠️ Areas that need attention</h2>
+          <h2 className="card-title c-bad"><Icon name="alert" /> Areas that need attention</h2>
           {attention.length === 0 ? <p className="c-good">Nothing critical. Solid week.</p> : <ul className="plain-list">{attention.map((a) => <li key={a}>{a}</li>)}</ul>}
         </section>
         <section className="card stack">
-          <h2 className="card-title c-good">🧭 Plan for next week</h2>
+          <h2 className="card-title c-good"><Icon name="compass" /> Plan for next week</h2>
           <ol className="plain-list numbered">{suggestions.map((s) => <li key={s}>{s}</li>)}</ol>
           <p className="tiny muted">Based only on what you recorded this week.</p>
         </section>

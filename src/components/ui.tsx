@@ -1,4 +1,5 @@
 import { Component, cloneElement, useEffect, useId, useRef, type ErrorInfo, type ReactElement, type ReactNode } from "react";
+import { Icon, type IconName } from "./Icon";
 
 export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
@@ -13,7 +14,7 @@ export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void 
   const msg = error instanceof Error ? error.message : "Something went wrong. Please try again.";
   return (
     <div className="card error-box" role="alert">
-      <p>⚠️ {msg}</p>
+      <p><Icon name="alert" size={16} /> {msg}</p>
       {retry && (
         <button className="btn btn-ghost" onClick={retry}>
           Try again
@@ -23,11 +24,11 @@ export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void 
   );
 }
 
-export function Empty({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) {
+export function Empty({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {
   return (
     <div className="empty">
       <div className="empty-icon" aria-hidden>
-        {icon}
+        <Icon name={icon} size={36} />
       </div>
       <h3>{title}</h3>
       {children}

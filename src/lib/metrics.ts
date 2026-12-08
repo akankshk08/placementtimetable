@@ -198,7 +198,7 @@ export function computeStreaks(
 }
 
 export const BADGES = [
-  { id: "3", need: 3, name: "Ignition", desc: "3 consecutive productive days", icon: "🔥" },
-  { id: "7", need: 7, name: "Consistency", desc: "7-day consistency streak", icon: "⚡" },
-  { id: "15", need: 15, name: "Unstoppable", desc: "15-day consistency streak", icon: "🚀" },
+  { id: "3", need: 3, name: "Ignition", desc: "3 consecutive productive days", icon: "flame" },
+  { id: "7", need: 7, name: "Consistency", desc: "7-day consistency streak", icon: "bolt" },
+  { id: "15", need: 15, name: "Unstoppable", desc: "15-day consistency streak", icon: "star" },
 ] as const;

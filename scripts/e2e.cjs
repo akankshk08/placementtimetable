@@ -85,6 +85,8 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   await page.locator(".lane-good").getByText("Solve 5 array problems").waitFor();
   await page.getByRole("checkbox", { name: /Revise DBMS/ }).click();
   await page.locator(".lane-good").getByText("Revise DBMS normalization").waitFor();
+  // first-day tasks are filed by subject too, not all under the first category
+  await page.locator(".task", { hasText: "Revise DBMS normalization" }).getByText("Core CS Subjects").waitFor();
   await page.locator(".task", { hasText: "20 quant" }).getByRole("button", { name: "Start" }).click();
   await page.locator(".lane-warn").getByText("20 quant questions").waitFor();
   await page.locator(".task", { hasText: "Mock HR" }).getByRole("button", { name: "Reschedule" }).click();
@@ -98,7 +100,7 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   await page.getByRole("link", { name: /Focus Room/ }).click();
   await page.getByRole("heading", { name: "Focus Room" }).waitFor(); // don't hit the dashboard's quick-add "Subject"
   await page.getByLabel("Subject").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "▶ Start" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.clock.runFor(25 * 60 * 1000 + 2000);
   await page.getByText("Session complete!").waitFor();
   await page.getByText("That's 1 focus session today").waitFor();

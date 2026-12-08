@@ -10,6 +10,7 @@ import { addDays, fmtHours, fmtTime, nowMinutes, timeToMinutes, today } from "..
 import { sessionDuration } from "../../lib/metrics";
 import { useNow } from "../../lib/useNow";
 import { CompleteForm, SessionForm } from "./SessionForm";
+import { Icon } from "../../components/Icon";
 
 type State = "completed" | "current" | "overdue" | "upcoming";
 
@@ -86,7 +87,7 @@ export function Timetable() {
 
       {sessions.length === 0 ? (
         <div className="card">
-          <Empty icon="🗓️" title="No study sessions planned for this day">
+          <Empty icon="calendar" title="No study sessions planned for this day">
             <p className="muted">Block out focused time for each subject. A plan you can see is a plan you'll follow.</p>
             <div className="row gap center-x wrap">
               <button className="btn btn-primary" onClick={() => setEditing("new")}>+ Add your first session</button>
@@ -125,7 +126,7 @@ export function Timetable() {
                     {!s.completed_at ? (
                       <>
                         <button className="btn btn-good btn-sm" onClick={() => setCompleting(s)}>✓ Mark complete</button>
-                        {st !== "overdue" && <Link className="btn btn-ghost btn-sm" to={`/focus?session=${s.id}`}>⏱️ Focus</Link>}
+                        {st !== "overdue" && <Link className="btn btn-ghost btn-sm" to={`/focus?session=${s.id}`}><Icon name="timer" size={15} /> Focus</Link>}
                       </>
                     ) : (
                       <button className="btn btn-ghost btn-sm" onClick={() => update.mutate({ id: s.id, patch: { completed_at: null, actual_minutes: null } })}>Undo complete</button>

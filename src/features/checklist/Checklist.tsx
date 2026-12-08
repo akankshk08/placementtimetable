@@ -49,7 +49,7 @@ export function Checklist() {
         patch: t.status === "completed"
           ? { status: "pending", completed_at: null }
           : { status: "completed", completed_at: new Date().toISOString() },
-      }, { onSuccess: () => t.status !== "completed" && toast.success("Done! Dashboard updated. ✓") }),
+      }, { onSuccess: () => t.status !== "completed" && toast.success("Done! Dashboard updated.") }),
     start: (t) => update.mutate({ id: t.id, patch: { status: "in_progress" } }),
     pause: (t) => update.mutate({ id: t.id, patch: { status: "pending" } }),
     edit: (t) => setEditing(t),
@@ -100,15 +100,15 @@ export function Checklist() {
 
       {tasks.length === 0 && earlier.length === 0 ? (
         <div className="card">
-          <Empty icon="📝" title="No tasks for this day yet">
+          <Empty icon="note" title="No tasks for this day yet">
             <p className="muted">Add 3–5 tasks you can actually finish. Small and done beats big and planned.</p>
           </Empty>
         </div>
       ) : (
         <div className="lanes">
           <section className="card lane lane-bad" aria-labelledby="lane-nc">
-            <h2 id="lane-nc">🔴 NOT COMPLETED <span className="count">{notDone.length + earlier.length}</span></h2>
-            {notDone.length === 0 && earlier.length === 0 && <p className="muted small">Nothing left here. 💪</p>}
+            <h2 id="lane-nc"><span><span className="lane-dot dot-bad" aria-hidden /> NOT COMPLETED</span> <span className="count">{notDone.length + earlier.length}</span></h2>
+            {notDone.length === 0 && earlier.length === 0 && <p className="muted small">Nothing left here.</p>}
             {list(notDone)}
             {earlier.length > 0 && (
               <>
@@ -118,11 +118,11 @@ export function Checklist() {
             )}
           </section>
           <section className="card lane lane-warn" aria-labelledby="lane-ip">
-            <h2 id="lane-ip">🟡 IN PROGRESS <span className="count">{inProgress.length}</span></h2>
+            <h2 id="lane-ip"><span><span className="lane-dot dot-warn" aria-hidden /> IN PROGRESS</span> <span className="count">{inProgress.length}</span></h2>
             {inProgress.length === 0 ? <p className="muted small">Press "Start" on a task to work on it.</p> : list(inProgress)}
           </section>
           <section className="card lane lane-good" aria-labelledby="lane-c">
-            <h2 id="lane-c">🟢 COMPLETED <span className="count">{completed.length}</span></h2>
+            <h2 id="lane-c"><span><span className="lane-dot dot-good" aria-hidden /> COMPLETED</span> <span className="count">{completed.length}</span></h2>
             {completed.length === 0 ? <p className="muted small">Tick a task when it's truly done.</p> : list(completed)}
           </section>
         </div>

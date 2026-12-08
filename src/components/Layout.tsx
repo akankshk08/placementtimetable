@@ -5,17 +5,18 @@ import { useAuth } from "../auth/AuthProvider";
 import { useMission } from "../lib/mission";
 import { useMissedSessionWatch, useReportEngine } from "../lib/useReportEngine";
 import { ErrorBoundary } from "./ui";
+import { Icon, type IconName } from "./Icon";
 
-const NAV = [
-  { to: "/", label: "Dashboard", icon: "🛰️" },
-  { to: "/timetable", label: "My Timetable", icon: "🗓️" },
-  { to: "/checklist", label: "Daily Checklist", icon: "✅" },
-  { to: "/placement", label: "Placement Prep", icon: "🎯" },
-  { to: "/focus", label: "Focus Room", icon: "⏱️" },
-  { to: "/reports", label: "Daily Reports", icon: "📊" },
-  { to: "/weekly", label: "Weekly Analytics", icon: "📈" },
-  { to: "/challenge", label: "30-Day Challenge", icon: "🏆" },
-  { to: "/settings", label: "Settings", icon: "⚙️" },
+const NAV: { to: string; label: string; icon: IconName }[] = [
+  { to: "/", label: "Dashboard", icon: "dashboard" },
+  { to: "/timetable", label: "My Timetable", icon: "calendar" },
+  { to: "/checklist", label: "Daily Checklist", icon: "checklist" },
+  { to: "/placement", label: "Placement Prep", icon: "target" },
+  { to: "/focus", label: "Focus Room", icon: "timer" },
+  { to: "/reports", label: "Daily Reports", icon: "report" },
+  { to: "/weekly", label: "Weekly Analytics", icon: "trend" },
+  { to: "/challenge", label: "30-Day Challenge", icon: "trophy" },
+  { to: "/settings", label: "Settings", icon: "settings" },
 ];
 
 export function Layout() {
@@ -47,7 +48,7 @@ export function Layout() {
         <nav>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === "/"} onClick={() => setOpen(false)}>
-              <span aria-hidden>{n.icon}</span> {n.label}
+              <Icon name={n.icon} /> {n.label}
             </NavLink>
           ))}
         </nav>
@@ -62,9 +63,9 @@ export function Layout() {
       {open && <div className="scrim" onClick={() => setOpen(false)} aria-hidden />}
       <div className="main-col">
         <header className="topbar">
-          <button className="icon-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>☰</button>
+          <button className="icon-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button>
           <span className="brand-mini">MISSION 30</span>
-          {m.streak && <span className="streak-chip" title="Current streak">🔥 {m.streak.current}</span>}
+          {m.streak && <span className="streak-chip" title="Current streak"><Icon name="flame" size={15} /> {m.streak.current}</span>}
         </header>
         <main id="main" className="content" key={loc.pathname}>
           <ErrorBoundary>
