@@ -1,0 +1,171 @@
+// End-to-end UI test against the in-memory fake backend (vite --mode e2e).
+// Usage: npm run dev:e2e -- --port 5199 &  then  node scripts/e2e.cjs [outDir]
+const { chromium } = require("playwright");
+const BASE = process.env.E2E_URL || "http://localhost:5199";
+const OUT = process.argv[2] || "e2e-shots";
+const fs = require("fs");
+fs.mkdirSync(OUT, { recursive: true });
+
+const pad = (n) => String(n).padStart(2, "0");
+function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  ✓ " + m); }
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const now = new Date(); now.setHours(21, 30, 0, 0);
+  await page.clock.install({ time: now });
+
+  console.log("auth");
+  await page.goto(BASE + "/");
+  await page.waitForURL(/\/login/);
+  await page.screenshot({ path: `${OUT}/01-login.png` });
+  await page.goto(BASE + "/some/unknown/page");
+  assert(await page.getByText("Off mission.").isVisible(), "custom 404 page");
+  await page.goto(BASE + "/signup");
+  await page.getByRole("button", { name: "Create account" }).click();
+  assert(await page.getByText("Enter a valid email address").isVisible(), "field validation errors shown");
+  await page.getByLabel("Email").fill("student@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("comeback2026");
+  await page.getByLabel("Confirm password").fill("comeback2026");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  console.log("onboarding");
+  await page.getByText("Mission briefing").waitFor();
+  await page.getByLabel("What should we call you?").fill("Arjun");
+  await page.screenshot({ path: `${OUT}/02-onboarding.png` });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Task 1").fill("Solve 5 array problems");
+  await page.getByLabel("Task 2").fill("Revise DBMS normalization");
+  await page.getByLabel("Task 3").fill("20 quant questions");
+  await page.getByRole("button", { name: /Launch Mission/ }).click();
+  await page.getByText(/Day 1 of 30/).waitFor();
+  assert(await page.getByText("29", { exact: true }).first().isVisible(), "countdown shows 29 days remaining");
+
+  console.log("timetable");
+  await page.getByRole("link", { name: /My Timetable/ }).click();
+  await page.getByRole("button", { name: "+ Add your first session" }).click();
+  await page.getByLabel("What will you study?").fill("Arrays & two pointers");
+  await page.getByLabel("Start").fill("09:00");
+  await page.getByLabel("End").fill("10:30");
+  await page.getByRole("button", { name: "Save session" }).click();
+  await page.getByRole("button", { name: "+ Add session" }).click();
+  await page.getByLabel("What will you study?").fill("DBMS revision");
+  await page.getByLabel("Start").fill("21:00");
+  await page.getByLabel("End").fill("22:30");
+  await page.getByRole("button", { name: "Save session" }).click();
+  await page.getByRole("button", { name: "+ Add session" }).click();
+  await page.getByLabel("What will you study?").fill("Bad times");
+  await page.getByLabel("Start").fill("11:00");
+  await page.getByLabel("End").fill("10:00");
+  await page.getByRole("button", { name: "Save session" }).click();
+  assert(await page.getByText("End time must be after start time").isVisible(), "session time validation");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  assert(await page.locator(".tl-overdue").count() === 1, "09:00 session shown as missed (overdue)");
+  assert(await page.locator(".tl-current").count() === 1, "21:00 session highlighted as current");
+  await page.locator(".tl-overdue").getByRole("button", { name: "✓ Mark complete" }).click();
+  await page.getByLabel("Actual minutes studied").fill("75");
+  await page.getByRole("button", { name: "✓ Complete" }).click();
+  await page.getByText("Logged 75 min").waitFor();
+  await page.screenshot({ path: `${OUT}/03-timetable.png`, fullPage: true });
+
+  console.log("checklist");
+  await page.getByRole("link", { name: /Daily Checklist/ }).click();
+  await page.getByLabel("New task").fill("Mock HR answers");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByText("Mock HR answers").waitFor();
+  // a ticked task moves to the COMPLETED lane, so click then wait for it there
+  await page.getByRole("checkbox", { name: /Solve 5 array problems/ }).click();
+  await page.locator(".lane-good").getByText("Solve 5 array problems").waitFor();
+  await page.getByRole("checkbox", { name: /Revise DBMS/ }).click();
+  await page.locator(".lane-good").getByText("Revise DBMS normalization").waitFor();
+  await page.locator(".task", { hasText: "20 quant" }).getByRole("button", { name: "Start" }).click();
+  await page.locator(".lane-warn").getByText("20 quant questions").waitFor();
+  await page.locator(".task", { hasText: "Mock HR" }).getByRole("button", { name: "Reschedule" }).click();
+  await page.getByRole("button", { name: "Reschedule" }).last().click();
+  await page.getByText(/moved to/).waitFor();
+  assert(await page.locator(".lane-good .task").count() === 2, "2 tasks in COMPLETED");
+  assert(await page.locator(".lane-bad").getByText("Mock HR answers").isVisible(), "rescheduled task stays visible as not completed");
+  await page.screenshot({ path: `${OUT}/04-checklist.png`, fullPage: true });
+
+  console.log("focus");
+  await page.getByRole("link", { name: /Focus Room/ }).click();
+  await page.getByRole("heading", { name: "Focus Room" }).waitFor(); // don't hit the dashboard's quick-add "Subject"
+  await page.getByLabel("Subject").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "▶ Start" }).click();
+  await page.clock.runFor(25 * 60 * 1000 + 2000);
+  await page.getByText("Session complete!").waitFor();
+  await page.getByText("That's 1 focus session today").waitFor();
+  await page.screenshot({ path: `${OUT}/05-focus-celebration.png` });
+  await page.getByRole("button", { name: "Keep going" }).click();
+  assert(await page.getByText("1 sessions completed today").isVisible(), "focus session recorded");
+  await page.screenshot({ path: `${OUT}/05b-focus.png` });
+
+  console.log("dashboard + report at 10 PM");
+  await page.getByRole("link", { name: /Dashboard/ }).click();
+  await page.getByText(/NO EXCUSES MODE/).waitFor();
+  await page.screenshot({ path: `${OUT}/06-dashboard.png`, fullPage: true });
+  await page.getByRole("link", { name: /Daily Reports/ }).click();
+  await page.getByText("Today so far — live preview").waitFor();
+  assert(await page.locator(".report").count() === 0, "before 10 PM: live preview only, no report yet");
+  await page.clock.runFor(5 * 60 * 1000 + 60 * 1000); // now ~22:01 → report time
+  await page.getByText("MISSION 30 – DAILY REPORT").waitFor();
+  const reportText = await page.locator(".report").innerText();
+  assert(/Tasks planned\s*4/.test(reportText), "report: 4 tasks planned (real)");
+  assert(/Completed\s*2/.test(reportText), "report: 2 completed (real)");
+  assert(/Completion rate\s*50%/.test(reportText), "report: 50% completion");
+  assert(/Study hours\s*1\.7h/.test(reportText), "report: 75 min session + 25 min focus = 1.7h");
+  assert(!/Uncategorised/.test(reportText), "focus time is credited to the chosen subject");
+  assert(/50%[\s\S]*1\/2 sessions/.test(reportText), "report: timetable adherence 1/2");
+  assert(!/Generated after the deadline/.test(reportText), "on-time report is not marked late");
+  await page.getByRole("button", { name: "Procrastination" }).click();
+  await page.getByLabel("Personal notes").fill("Start DBMS earlier tomorrow.");
+  await page.getByRole("button", { name: "Save reflection" }).click();
+  await page.getByText("Reflection saved.").waitFor();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Download PDF/ }).click()]);
+  const pdfPath = `${OUT}/report.pdf`; await dl.saveAs(pdfPath);
+  assert(fs.readFileSync(pdfPath).slice(0, 4).toString() === "%PDF", "PDF downloaded");
+  await page.screenshot({ path: `${OUT}/07-report.png`, fullPage: true });
+
+  for (const [name, link] of [["08-placement", /Placement Prep/], ["09-weekly", /Weekly Analytics/], ["10-challenge", /30-Day Challenge/], ["11-settings", /Settings/]]) {
+    await page.getByRole("link", { name: link }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+  }
+  await page.getByRole("link", { name: /Placement Prep/ }).click();
+  await page.locator(".topic", { hasText: "Arrays" }).getByRole("button", { name: "Completed" }).click();
+  await page.getByText("10%").first().waitFor();
+  assert(true, "placement topic status updates section %");
+
+  console.log("mobile");
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const mp = await m.newPage();
+  await mp.goto(BASE + "/login");
+  await mp.evaluate((s) => localStorage.setItem("m30_fake_db", s), await page.evaluate(() => localStorage.getItem("m30_fake_db")));
+  await mp.goto(BASE + "/");
+  await mp.getByText(/Day 1 of 30/).waitFor();
+  await mp.screenshot({ path: `${OUT}/12-mobile-dashboard.png`, fullPage: true });
+  await mp.goto(BASE + "/checklist");
+  await mp.waitForTimeout(500);
+  await mp.screenshot({ path: `${OUT}/13-mobile-checklist.png`, fullPage: true });
+
+  console.log("logout / delete account");
+  await page.getByRole("link", { name: /Settings/ }).click();
+  await page.getByLabel("Your password").fill("comeback2026");
+  await page.getByLabel('Type "DELETE" to confirm').fill("DELETE");
+  await page.getByRole("button", { name: "Delete my account forever" }).click();
+  await page.waitForURL(/\/login/);
+  await page.getByLabel("Email").fill("student@example.com");
+  await page.getByLabel("Password").fill("comeback2026");
+  await page.getByRole("button", { name: "Log in" }).click();
+  assert(await page.getByText("Wrong email or password.").isVisible(), "deleted account can no longer log in");
+
+  const real = errors.filter((e) => !/favicon|DevTools/.test(e));
+  assert(real.length === 0, "no console/page errors" + (real.length ? ": " + real.join(" | ") : ""));
+  await browser.close();
+  console.log("E2E PASSED");
+})().catch((e) => { console.error(e); process.exit(1); });

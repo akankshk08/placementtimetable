@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /login
+Allow: /signup
+Allow: /privacy
+Allow: /terms
+Disallow: /
