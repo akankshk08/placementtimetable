@@ -2,10 +2,20 @@ import { createClient, type PostgrestError } from "@supabase/supabase-js";
 import type { AuthEvent, Backend, Query } from "./backend.types";
 import { UserFacingError } from "./backend.types";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// Keep only "https://<project>.supabase.co": people often paste the longer
+// "…/rest/v1/" address from the dashboard, which makes every login call 404.
+function projectOrigin(raw: string | undefined): string | undefined {
+  try {
+    const u = new URL((raw ?? "").trim());
+    return u.protocol === "https:" ? u.origin : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const url = projectOrigin(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
 
-export const backendConfigured = Boolean(url && anonKey && /^https:\/\//.test(url));
+export const backendConfigured = Boolean(url && anonKey);
 
 // Only the PUBLIC anon key is used in the browser. Row-level security in the
 // database decides what each logged-in user may read or change.
