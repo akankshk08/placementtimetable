@@ -43,7 +43,27 @@ function authFriendly(err: { message: string; status?: number; code?: string }):
   if (m.includes("same") && m.includes("password"))
     throw new UserFacingError("New password must be different from the old one.");
   if (/fetch|network/.test(m)) throw new UserFacingError("Couldn't reach the server. Check your connection.");
-  throw new UserFacingError("Something went wrong. Please try again.");
+  // Setup problems: say exactly what to fix (no secrets or internals are shown).
+  if (/api key|apikey|secret/.test(m))
+    throw new UserFacingError(
+      "Setup problem: the Supabase key in Vercel is wrong. Use the PUBLIC (publishable / anon) key, then redeploy.",
+    );
+  if (/sending|smtp|send .*email|email .*send/.test(m))
+    throw new UserFacingError(
+      "Couldn't send the verification email right now. Wait a few minutes and try again (Supabase's free email has a small hourly limit).",
+    );
+  if (m.includes("database error"))
+    throw new UserFacingError(
+      "Setup problem: the database setup didn't finish. Re-run the SQL file in Supabase's SQL Editor.",
+    );
+  if (/signups? not allowed|signup.*disabled|email.*disabled|provider.*disabled/.test(m))
+    throw new UserFacingError(
+      "Sign-ups are turned off in Supabase. Turn on Authentication → Sign In / Providers → Allow new users to sign up, and enable Email.",
+    );
+  if (/invalid.*email|email.*invalid/.test(m))
+    throw new UserFacingError("That email address was rejected. Check it and try again.");
+  const ref = [err.status, err.code].filter(Boolean).join(" ");
+  throw new UserFacingError(`Something went wrong. Please try again.${ref ? ` (error ${ref})` : ""}`);
 }
 
 const mapEvent = (e: string): AuthEvent =>
