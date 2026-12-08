@@ -78,6 +78,8 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   await page.getByLabel("New task").fill("Mock HR answers");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByText("Mock HR answers").waitFor();
+  // quick-add guesses the subject from the title instead of defaulting to the first category
+  await page.locator(".task", { hasText: "Mock HR answers" }).getByText("Interview Preparation").waitFor();
   // a ticked task moves to the COMPLETED lane, so click then wait for it there
   await page.getByRole("checkbox", { name: /Solve 5 array problems/ }).click();
   await page.locator(".lane-good").getByText("Solve 5 array problems").waitFor();

@@ -4,6 +4,7 @@ import { Field, Modal } from "../../components/ui";
 import { PRIORITIES } from "../../lib/constants";
 import { addDays, today } from "../../lib/date";
 import { TaskInput, fieldErrors } from "../../lib/schemas";
+import { guessCategory } from "../../lib/guessCategory";
 
 export function TaskForm({ day, categories, initial, busy, onSave, onClose }: {
   day: string; categories: Category[]; initial?: Task; busy: boolean;
@@ -12,12 +13,14 @@ export function TaskForm({ day, categories, initial, busy, onSave, onClose }: {
   const [f, setF] = useState({
     day: initial?.day ?? day,
     title: initial?.title ?? "",
-    category_id: (initial?.category_id ?? categories[0]?.id ?? null) as string | null,
+    category_id: (initial ? initial.category_id : null) as string | null,
     priority: (initial?.priority ?? "medium") as Priority,
     est_minutes: String(initial?.est_minutes ?? 30),
     deadline: initial?.deadline?.slice(0, 5) ?? "",
     notes: initial?.notes ?? "",
   });
+  // New tasks: follow the title's subject until the user picks one themselves.
+  const [catTouched, setCatTouched] = useState(Boolean(initial));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -29,11 +32,11 @@ export function TaskForm({ day, categories, initial, busy, onSave, onClose }: {
     <Modal title={initial ? "Edit task" : "New task"} onClose={onClose}>
       <form className="stack" onSubmit={submit} noValidate>
         <Field label="Task" error={errors.title}>
-          <input value={f.title} maxLength={200} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Solve 5 sliding-window problems" />
+          <input value={f.title} maxLength={200} onChange={(e) => setF({ ...f, title: e.target.value, category_id: catTouched ? f.category_id : guessCategory(e.target.value, categories)?.id ?? null })} placeholder="e.g. Solve 5 sliding-window problems" />
         </Field>
         <div className="grid-2">
           <Field label="Subject / category">
-            <select value={f.category_id ?? ""} onChange={(e) => setF({ ...f, category_id: e.target.value || null })}>
+            <select value={f.category_id ?? ""} onChange={(e) => { setCatTouched(true); setF({ ...f, category_id: e.target.value || null }); }}>
               <option value="">No subject</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
