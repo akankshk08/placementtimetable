@@ -157,6 +157,39 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   await mp.waitForTimeout(500);
   await mp.screenshot({ path: `${OUT}/13-mobile-checklist.png`, fullPage: true });
 
+  // Phone widths: no sideways scrolling or content poking past the screen edge on any page.
+  const ROUTES = ["/", "/timetable", "/checklist", "/placement", "/focus", "/reports", "/weekly", "/challenge", "/settings"];
+  for (const w of [360, 375, 390, 430]) {
+    await mp.setViewportSize({ width: w, height: 800 });
+    for (const r of ROUTES) {
+      await mp.goto(BASE + r);
+      await mp.locator("main h1").first().waitFor();
+      await mp.waitForTimeout(250);
+      const bad = await mp.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const out = [];
+        if (document.documentElement.scrollWidth > vw + 1) out.push("page scrollWidth " + document.documentElement.scrollWidth);
+        for (const el of document.querySelectorAll("main *")) {
+          const st = getComputedStyle(el);
+          if (st.position === "fixed" || el.closest(".data-table, .report-list ul")) continue;
+          const b = el.getBoundingClientRect();
+          if (b.width > 0 && (b.right > vw + 1 || b.left < -1)) out.push(`${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} ${Math.round(b.left)}..${Math.round(b.right)}`);
+        }
+        return out.slice(0, 5);
+      });
+      if (bad.length) throw new Error(`overflow at ${w}px on ${r}: ${bad.join(", ")}`);
+      if (w === 360) await mp.screenshot({ path: `${OUT}/m360${r === "/" ? "-dashboard" : r.replace("/", "-")}.png`, fullPage: true });
+    }
+  }
+  assert(true, "no horizontal overflow on any page at 360/375/390/430px");
+  await mp.goto(BASE + "/checklist");
+  await mp.locator(".bottom-nav a.active", { hasText: "Checklist" }).waitFor({ timeout: 5000 });
+  assert(true, "bottom navigation shows the current page");
+  await mp.locator(".bottom-nav").getByRole("button", { name: "More" }).click();
+  await mp.locator(".sidebar.open").getByRole("link", { name: /Weekly Analytics/ }).click();
+  await mp.waitForURL(/\/weekly/);
+  assert(await mp.locator(".sidebar.open").count() === 0, "More opens the full menu, which closes after choosing a page");
+
   console.log("logout / delete account");
   await page.getByRole("link", { name: /Settings/ }).click();
   await page.getByLabel("Your password").fill("comeback2026");

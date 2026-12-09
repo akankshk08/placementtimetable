@@ -7,7 +7,7 @@ import { FINAL_MESSAGE, quoteForDay } from "../../lib/constants";
 import { useMission } from "../../lib/mission";
 import { QuickAdd } from "../checklist/QuickAdd";
 import { NoExcuses } from "./NoExcuses";
-import { Icon, type IconName } from "../../components/Icon";
+import { Icon } from "../../components/Icon";
 
 export function Dashboard() {
   const m = useMission();
@@ -68,8 +68,8 @@ export function Dashboard() {
         </div>
       </section>
 
-      <section className="stat-grid" aria-label="Today at a glance">
-        <div className="card stat">
+      <section className="card ledger" aria-label="Today at a glance">
+        <div className="ledger-lead">
           <Ring value={today?.completionPct ?? 0} label="Today's completion">
             <strong>{today?.completionPct ?? 0}%</strong>
             <span className="tiny muted">done</span>
@@ -80,16 +80,18 @@ export function Dashboard() {
             <p className="tiny muted">Score so far: {today?.score ?? 0}/100</p>
           </div>
         </div>
-        <StatCard label="Completed today" value={today?.tasksCompleted ?? 0} tone="good" icon="check" />
-        <StatCard label="Pending today" value={today?.tasksIncomplete ?? 0} tone="warn" icon="pending" />
-        <StatCard label="Studied today" value={fmtHours(today?.studyMinutes ?? 0)} sub={`Target ${profile.target_hours}h`} icon="book" />
-        <StatCard label="Total study hours" value={fmtHours(totalMinutes)} sub="All 30 days" icon="hourglass" />
-        <StatCard label="Current streak" value={`${streak?.current ?? 0} ${(streak?.current ?? 0) === 1 ? "day" : "days"}`} sub={`Best: ${streak?.best ?? 0}`} icon="flame" />
-        <div className="card stat stat-wide">
-          <div className="w-100">
-            <p className="stat-label">Overall 30-day progress</p>
-            <p className="big">{metDays}<span className="muted">/30 days on target</span></p>
-            <ProgressBar value={(metDays / 30) * 100} tone="good" label="Days on target" />
+        <div className="ledger-cells">
+          <StatCard label="Completed today" value={today?.tasksCompleted ?? 0} tone="good" />
+          <StatCard label="Pending today" value={today?.tasksIncomplete ?? 0} tone="warn" />
+          <StatCard label="Studied today" value={fmtHours(today?.studyMinutes ?? 0)} sub={`Target ${profile.target_hours}h`} />
+          <StatCard label="Total study hours" value={fmtHours(totalMinutes)} sub="All 30 days" />
+          <StatCard label="Current streak" value={`${streak?.current ?? 0} ${(streak?.current ?? 0) === 1 ? "day" : "days"}`} sub={`Best: ${streak?.best ?? 0}`} />
+          <div className="stat">
+            <div className="w-100">
+              <p className="stat-label">Overall 30-day progress</p>
+              <p className="big">{metDays}<span className="muted">/30 days on target</span></p>
+              <ProgressBar value={(metDays / 30) * 100} tone="good" label="Days on target" />
+            </div>
           </div>
         </div>
       </section>
@@ -128,10 +130,9 @@ export function Dashboard() {
   );
 }
 
-function StatCard({ label, value, sub, icon, tone }: { label: string; value: string | number; sub?: string; icon: IconName; tone?: string }) {
+function StatCard({ label, value, sub, tone }: { label: string; value: string | number; sub?: string; tone?: string }) {
   return (
-    <div className={`card stat ${tone ? `stat-${tone}` : ""}`}>
-      <span className="stat-icon"><Icon name={icon} size={22} /></span>
+    <div className={`stat ${tone ? `stat-${tone}` : ""}`}>
       <div>
         <p className="stat-label">{label}</p>
         <p className="big">{value}</p>

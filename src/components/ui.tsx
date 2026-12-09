@@ -52,15 +52,9 @@ export function Ring({ value, size = 120, stroke = 10, children, label }: { valu
   return (
     <div className="ring" style={{ width: size, height: size }} role="img" aria-label={`${label}: ${Math.round(v)}%`}>
       <svg width={size} height={size} aria-hidden>
-        <defs>
-          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#e2c59f" />
-            <stop offset="100%" stopColor="#b88b60" />
-          </linearGradient>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(120,90,60,0.12)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#e7e1d5" strokeWidth={stroke} fill="none" />
         <circle
-          cx={size / 2} cy={size / 2} r={r} stroke="url(#ringGrad)" strokeWidth={stroke} fill="none"
+          cx={size / 2} cy={size / 2} r={r} stroke="#244638" strokeWidth={stroke} fill="none"
           strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)}
           transform={`rotate(-90 ${size / 2} ${size / 2})`} className="ring-arc"
         />
