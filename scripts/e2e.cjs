@@ -142,8 +142,16 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   }
   await page.getByRole("link", { name: /Placement Prep/ }).click();
   await page.locator(".topic", { hasText: "Arrays" }).getByRole("button", { name: "Completed" }).click();
-  await page.getByText("10%").first().waitFor();
-  assert(true, "placement topic status updates section %");
+  await page.locator('[data-section="dsa"]').getByText("1/10 done").waitFor();
+  await page.locator('a.mini-sec[href="#blk-basics"]').getByText("7%").waitFor();
+  assert(true, "placement: DSA shows 1/10 done and Software Basics (DSA + Core) shows 7%");
+  for (const name of ["Full Stack", "Backend", "Frontend", "Web Development", "DevOps", "System Design", "AI", "Machine Learning"])
+    assert(await page.locator(".block-card h3", { hasText: new RegExp(`^\\s*${name}$`) }).count() === 1, `CSE section "${name}" exists`);
+  assert(await page.locator("#grp-other").isVisible(), "Other group (Aptitude, Interview) exists");
+  await page.locator("#blk-devops").getByRole("button", { name: /Add 6 suggested topics/ }).click();
+  await page.locator("#blk-devops .topic", { hasText: "Docker" }).waitFor();
+  assert(await page.locator("#blk-devops .topic").count() === 6, "DevOps: suggested topics added once (6)");
+  assert(await page.locator("#blk-devops").getByRole("button", { name: /suggested topics/ }).count() === 0, "suggested-topics button disappears so it can't duplicate");
 
   console.log("mobile");
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

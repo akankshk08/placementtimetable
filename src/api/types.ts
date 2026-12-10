@@ -1,7 +1,9 @@
 export type Priority = "high" | "medium" | "low";
 export type TaskStatus = "pending" | "in_progress" | "completed";
 export type TopicStatus = "not_started" | "in_progress" | "completed";
-export type Section = "dsa" | "core" | "aptitude" | "interview";
+export type Section =
+  | "dsa" | "core" | "aptitude" | "interview"
+  | "fullstack" | "backend" | "frontend" | "webdev" | "devops" | "system_design" | "ai" | "ml";
 export type FocusKind = "focus" | "deep" | "custom";
 export type MissReason =
   | "procrastination"

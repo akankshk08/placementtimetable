@@ -28,6 +28,8 @@ function friendly(err: PostgrestError | { message?: string; status?: number; cod
   const msg = err?.message ?? "";
   if (import.meta.env.DEV) console.warn("[backend]", code, msg);
   if (code === "P0001" && msg.startsWith("Limit reached")) throw new UserFacingError(msg + ".");
+  if (code === "23514" && msg.includes("topics_section_check"))
+    throw new UserFacingError("This section needs a quick database update. Run the newest file in supabase/migrations in the Supabase SQL Editor, then try again.");
   if (code === "23514" || code === "22P02" || code === "22007" || code === "22008")
     throw new UserFacingError("Some values are not valid. Please check the form and try again.");
   if (code === "23505") throw new UserFacingError("That already exists. Try a different name.");

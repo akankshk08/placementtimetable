@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { backend } from "../../api/backend";
 import type { Category, Profile } from "../../api/types";
 import { Field } from "../../components/ui";
-import { DEFAULT_CATEGORIES, SECTIONS } from "../../lib/constants";
+import { DEFAULT_CATEGORIES } from "../../lib/constants";
+import { SECTIONS } from "../../lib/placement";
 import { addDays, fmtDay, today } from "../../lib/date";
 import { guessCategory } from "../../lib/guessCategory";
 
@@ -41,7 +42,7 @@ export function Onboarding({ profile }: { profile: Profile }) {
       if (topics.length === 0)
         await backend.insert(
           "topics",
-          SECTIONS.flatMap((s) => s.topics.map((name, i) => ({ section: s.id, name, sort_order: i }))),
+          SECTIONS.filter((s) => s.starter).flatMap((s) => s.topics.map((name, i) => ({ section: s.id, name, sort_order: i }))),
         );
       await backend.update("profiles", profile.id, {
         display_name: form.display_name.trim(),
