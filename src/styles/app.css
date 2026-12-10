@@ -638,3 +638,4 @@ a.day-card:hover { border-color: var(--charcoal); box-shadow: var(--shadow); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.back-link { align-self: flex-start; }

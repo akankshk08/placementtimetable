@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTable, useTopics } from "../../api/hooks";
 import type { Section, Topic } from "../../api/types";
 import { Icon } from "../../components/Icon";
@@ -13,6 +14,10 @@ export function Placement() {
   const { create, update, remove } = useTable<Topic>("topics");
   const toast = useToast();
   const [editing, setEditing] = useState<{ section: Section; topic?: Topic } | null>(null);
+  // ?s=<block id> opens one section on its own; anything unknown falls back to the overview.
+  const [params] = useSearchParams();
+  const open = PLACEMENT_GROUPS.flatMap((g) => g.blocks).find((b) => b.id === params.get("s"));
+  useEffect(() => { window.scrollTo(0, 0); }, [open?.id]);
   if (q.isLoading) return <Spinner />;
   if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   const topics = q.data ?? [];
@@ -42,6 +47,12 @@ export function Placement() {
     <div className="stack-lg">
       <PageHeader title="Placement Preparation" subtitle={`${totalDone}/${topics.length} topics completed overall`} />
 
+      {open ? (
+        <div className="stack">
+          <Link to="/placement" className="btn btn-ghost btn-sm back-link">← All sections</Link>
+          <BlockCard block={open} topics={topics} actions={actions} />
+        </div>
+      ) : (
       <nav className="placement-overview" aria-label="Placement sections">
         {PLACEMENT_GROUPS.map((g) => (
           <div key={g.id} className="overview-group">
@@ -51,26 +62,20 @@ export function Placement() {
                 const list = topics.filter((x) => b.sections.includes(x.section));
                 const pct = pctDone(list);
                 return (
-                  <a key={b.id} href={`#blk-${b.id}`} className="card mini-sec">
+                  <Link key={b.id} to={`?s=${b.id}`} className="card mini-sec" data-block={b.id}>
                     <Icon name={b.icon} size={20} />
                     <strong>{b.name}</strong>
                     <span className="big">{pct}%</span>
                     <ProgressBar value={pct} tone="good" label={`${b.name} progress`} />
                     <span className="tiny muted">{list.length ? `${list.filter((x) => x.status === "completed").length}/${list.length} topics` : "Not set up yet"}</span>
-                  </a>
+                  </Link>
                 );
               })}
             </div>
           </div>
         ))}
       </nav>
-
-      {PLACEMENT_GROUPS.map((g) => (
-        <section key={g.id} className="stack placement-group" aria-labelledby={`grp-${g.id}`}>
-          <h2 id={`grp-${g.id}`} className="group-title">{g.name} <span className="muted">{g.blurb}</span></h2>
-          {g.blocks.map((b) => <BlockCard key={b.id} block={b} topics={topics} actions={actions} />)}
-        </section>
-      ))}
+      )}
 
       {editing && (
         <TopicForm

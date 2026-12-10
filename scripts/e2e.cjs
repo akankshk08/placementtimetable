@@ -141,20 +141,35 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
     await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
   }
   await page.getByRole("link", { name: /Placement Prep/ }).click();
+  // Overview shows only tiles; tapping a tile shows ONLY that section.
+  const tile = (id) => page.locator(`a.mini-sec[data-block="${id}"]`);
+  const openBlock = async (id) => { await tile(id).click(); await page.locator(`#blk-${id}`).waitFor(); };
+  const backToAll = async () => { await page.getByRole("link", { name: "← All sections" }).click(); await tile("dsa").waitFor(); };
+  await tile("dsa").waitFor();
+  for (const name of ["DSA", "Software Basics", "Full Stack", "Backend", "Frontend", "Web Development", "DevOps", "System Design", "AI", "Machine Learning", "Aptitude", "Interview Preparation"])
+    assert(await page.locator("a.mini-sec strong", { hasText: new RegExp(`^${name}$`) }).count() === 1, `section tile "${name}" exists`);
+  assert(await page.locator(".block-card").count() === 0, "overview shows tiles only, no section contents");
+  await openBlock("dsa");
+  assert(await page.locator(".block-card").count() === 1, "tapping DSA shows only the DSA section");
+  assert(await page.locator("a.mini-sec").count() === 0, "other section tiles are hidden while one section is open");
   await page.locator(".topic", { hasText: "Arrays" }).getByRole("button", { name: "Completed" }).click();
   await page.locator("#blk-dsa").getByText("1 completed").waitFor();
-  await page.locator('a.mini-sec[href="#blk-dsa"]').getByText("10%").waitFor();
-  await page.locator('a.mini-sec[href="#blk-basics"]').getByText("0%").waitFor();
-  assert(await page.locator('#blk-basics [data-section="dsa"]').count() === 0, "DSA is not inside Software Basics");
+  await page.goBack();
+  await tile("dsa").getByText("10%").waitFor();
+  assert(true, "browser Back returns to all sections");
+  await tile("basics").getByText("0%").waitFor();
   assert(true, "placement: DSA is its own section (1/10 = 10%), Software Basics holds Core (0%)");
-  for (const name of ["DSA", "Software Basics", "Full Stack", "Backend", "Frontend", "Web Development", "DevOps", "System Design", "AI", "Machine Learning"])
-    assert(await page.locator(".block-card h3", { hasText: new RegExp(`^\\s*${name}$`) }).count() === 1, `CSE section "${name}" exists`);
-  assert(await page.locator("#grp-other").isVisible(), "Other group (Aptitude, Interview) exists");
+  await openBlock("basics");
+  assert(await page.locator('#blk-basics [data-section="dsa"]').count() === 0, "DSA is not inside Software Basics");
+  await backToAll();
+  await openBlock("devops");
   await page.locator("#blk-devops").getByRole("button", { name: /Add 6 suggested topics/ }).click();
   await page.locator("#blk-devops .topic", { hasText: "Docker" }).waitFor();
   assert(await page.locator("#blk-devops .topic").count() === 6, "DevOps: suggested topics added once (6)");
   assert(await page.locator("#blk-devops").getByRole("button", { name: /suggested topics/ }).count() === 0, "suggested-topics button disappears so it can't duplicate");
+  await backToAll();
   // Curriculum: Web Development adds all 86 topics grouped into 9 modules, once.
+  await openBlock("webdev");
   const web = page.locator("#blk-webdev");
   await web.getByRole("button", { name: /Add 86 curriculum topics/ }).click();
   await web.locator("details.module").first().waitFor();
@@ -188,7 +203,7 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   await mp.screenshot({ path: `${OUT}/13-mobile-checklist.png`, fullPage: true });
 
   // Phone widths: no sideways scrolling or content poking past the screen edge on any page.
-  const ROUTES = ["/", "/timetable", "/checklist", "/placement", "/focus", "/reports", "/weekly", "/challenge", "/settings"];
+  const ROUTES = ["/", "/timetable", "/checklist", "/placement", "/placement?s=webdev", "/focus", "/reports", "/weekly", "/challenge", "/settings"];
   for (const w of [360, 375, 390, 430]) {
     await mp.setViewportSize({ width: w, height: 800 });
     for (const r of ROUTES) {
