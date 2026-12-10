@@ -4,7 +4,7 @@ import type { Section, Topic } from "../../api/types";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
 import { ErrorBox, PageHeader, ProgressBar, Spinner } from "../../components/ui";
-import { PLACEMENT_GROUPS, sectionById } from "../../lib/placement";
+import { PLACEMENT_GROUPS, missingCurriculum, sectionById } from "../../lib/placement";
 import { BlockCard, pctDone, type TopicActions } from "./BlockCard";
 import { TopicForm } from "./TopicForm";
 
@@ -25,12 +25,15 @@ export function Placement() {
     edit: (section, topic) => setEditing({ section, topic }),
     setStatus: (t, status) => update.mutate({ id: t.id, patch: { status } }),
     remove: (t) => confirm(`Delete topic "${t.name}"?`) && remove.mutate(t.id),
-    addSuggested: (section) => {
-      // Only offered while the section is empty, so this never duplicates topics.
-      if (nextOrder(section) > 0) return;
+    addMissing: (section) => {
       const def = sectionById(section);
-      create.mutate(def.topics.map((name, i) => ({ section, name, sort_order: i })), {
-        onSuccess: () => toast.success(`${def.topics.length} ${def.name} topics added.`),
+      const have = topics.filter((x) => x.section === section);
+      // Plain suggestion lists are offered only while empty; curricula add just what's missing.
+      if (!def.modules && have.length > 0) return;
+      const rows = missingCurriculum(def, have);
+      if (rows.length === 0) return;
+      create.mutate(rows.map((r) => ({ ...r, section })), {
+        onSuccess: () => toast.success(`${rows.length} ${def.name} topics added.`),
       });
     },
   };
@@ -73,12 +76,13 @@ export function Placement() {
         <TopicForm
           topic={editing.topic}
           sectionName={sectionById(editing.section).name}
+          modules={(sectionById(editing.section).modules ?? []).map((m) => m.title)}
           busy={create.isPending || update.isPending}
           onClose={() => setEditing(null)}
           onSave={(v) => {
             const opts = { onSuccess: () => { setEditing(null); toast.success("Topic saved."); } };
             if (editing.topic) update.mutate({ id: editing.topic.id, patch: v }, opts);
-            else create.mutate([{ ...v, section: editing.section, sort_order: nextOrder(editing.section) }], opts);
+            else create.mutate([{ ...v, section: editing.section, sort_order: Math.min(999, nextOrder(editing.section)) }], opts);
           }}
         />
       )}

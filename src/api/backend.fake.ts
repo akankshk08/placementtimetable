@@ -26,7 +26,7 @@ const DEFAULTS: Partial<Record<TableName, Record<string, unknown>>> = {
   tasks: { priority: "medium", est_minutes: 30, deadline: null, status: "pending", notes: "", completed_at: null, carried_to: null, carried_from: null, category_id: null },
   focus_sessions: { completed: false, category_id: null, task_id: null, study_session_id: null },
   daily_reports: { late: false, miss_reasons: [], other_reason: "", notes: "" },
-  topics: { status: "not_started", notes: "", target_date: null, sort_order: 0 },
+  topics: { module: "", status: "not_started", notes: "", target_date: null, sort_order: 0 },
 };
 
 function currentUser(s: Store): AuthUser | null {

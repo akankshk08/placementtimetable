@@ -123,6 +123,7 @@ export interface DailyReport {
 export interface Topic {
   id: string;
   section: Section;
+  module: string;
   name: string;
   status: TopicStatus;
   notes: string;

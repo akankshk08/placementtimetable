@@ -381,6 +381,20 @@ input[type="color"] { width: 40px; height: 36px; min-height: 0; padding: 2px; }
 .sub-head h4 .icon { color: var(--gold); }
 .sub-head h4 .tiny { text-transform: none; letter-spacing: 0.02em; font-weight: 500; }
 .empty-inline { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--surface-2); border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm); }
+.section-desc { margin: 0 0 4px; max-width: 70ch; }
+.missing-note { padding: 10px 14px; background: var(--surface-2); border-left: 2px solid var(--gold); border-radius: var(--radius-sm); }
+.module { border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface, #fff); }
+.module > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(60px, 120px); align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.module > summary::-webkit-details-marker { display: none; }
+.module > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--gold-ink); border-bottom: 1.5px solid var(--gold-ink); transform: rotate(-45deg); transition: transform 0.2s var(--ease); position: absolute; }
+.module > summary { position: relative; padding-left: 30px; }
+.module > summary::before { left: 12px; top: calc(50% - 5px); }
+.module[open] > summary::before { transform: rotate(45deg); }
+.module[open] > summary { border-bottom: 1px solid var(--rule); }
+.module-title { font: 600 0.98rem var(--font-display); color: var(--forest); overflow-wrap: anywhere; }
+.module > .topic-list { padding: 8px 12px 12px; }
+@media (max-width: 480px) { .module > summary { grid-template-columns: minmax(0, 1fr) auto; } .module-bar { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .module > summary::before { transition: none; } }
 .mini-sec { display: flex; flex-direction: column; gap: 6px; color: var(--charcoal); text-decoration: none !important; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease); }
 .mini-sec:hover { border-color: var(--gold); box-shadow: var(--shadow-lift); }
 .mini-sec .icon { color: var(--gold); }

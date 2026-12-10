@@ -1,0 +1,98 @@
+{
+  "sections": [
+    {
+      "id": "web-development",
+      "title": "Web Development",
+      "description": "Learn web fundamentals and how complete web applications are built.",
+      "modules": [
+        { "title": "Web Fundamentals", "topics": ["How the Internet Works", "How Websites Work", "Client-Server Architecture", "Frontend vs Backend", "HTTP and HTTPS", "DNS", "Domain Names and Hosting", "Request and Response Cycle", "Static vs Dynamic Websites"] },
+        { "title": "HTML Fundamentals", "topics": ["HTML Structure", "HTML Elements and Attributes", "Headings and Paragraphs", "Links and Images", "Lists and Tables", "Forms and Input Elements", "Semantic HTML", "HTML5", "Accessibility Basics"] },
+        { "title": "CSS Fundamentals", "topics": ["CSS Syntax and Selectors", "Colors and Typography", "Box Model", "Margin and Padding", "Display Properties", "Positioning", "Flexbox", "CSS Grid", "Responsive Design", "Media Queries", "Transitions and Animations", "CSS Variables", "Tailwind CSS"] },
+        { "title": "JavaScript Fundamentals", "topics": ["Variables and Data Types", "Operators", "Conditional Statements", "Loops", "Functions", "Arrays and Objects", "Strings", "Array Methods", "Scope and Hoisting", "Closures", "DOM Manipulation", "Event Handling", "ES6+ Features", "Promises", "Async and Await", "Fetch API", "JSON", "JavaScript Modules"] },
+        { "title": "Frontend Frameworks", "topics": ["React.js", "Next.js", "Vue.js", "Angular"] },
+        { "title": "Backend Fundamentals", "topics": ["Server-Side Programming", "Server Architecture", "REST APIs", "HTTP Methods", "API Request and Response", "Middleware", "Authentication", "Authorization"] },
+        { "title": "Database Fundamentals", "topics": ["DBMS and RDBMS", "SQL", "MySQL", "PostgreSQL", "MongoDB", "Database Relationships", "Indexing", "Normalization", "Transactions"] },
+        { "title": "Full Stack Integration", "topics": ["Frontend-Backend Communication", "API Integration", "Database Connectivity", "User Authentication", "Session Management", "File Uploads", "Payment Gateway Integration", "Real-Time Applications"] },
+        { "title": "Deployment", "topics": ["Git and GitHub", "Hosting", "Domain Configuration", "Environment Variables", "CI/CD", "Docker Basics", "AWS Fundamentals", "Production Deployment"] }
+      ]
+    },
+    {
+      "id": "frontend-development",
+      "title": "Frontend Development",
+      "description": "Learn to build responsive, interactive and accessible user interfaces.",
+      "modules": [
+        { "title": "HTML", "topics": ["HTML Basics", "HTML5", "Semantic HTML", "Forms", "Tables", "Accessibility"] },
+        { "title": "CSS", "topics": ["CSS Fundamentals", "Box Model", "Flexbox", "CSS Grid", "Positioning", "Responsive Design", "Media Queries", "Animations", "Tailwind CSS"] },
+        { "title": "JavaScript", "topics": ["Variables and Data Types", "Functions", "Arrays and Objects", "DOM Manipulation", "Events", "ES6+", "Promises", "Async and Await", "Fetch API"] },
+        { "title": "React.js", "topics": ["React Fundamentals", "Components", "JSX", "Props and State", "React Hooks", "useState", "useEffect", "useRef", "useMemo", "useCallback", "Context API", "React Router", "State Management", "Redux Toolkit", "Performance Optimization"] },
+        { "title": "Advanced Frontend", "topics": ["TypeScript", "Next.js", "Server-Side Rendering", "Static Site Generation", "Progressive Web Apps", "Web Accessibility", "Performance Optimization"] },
+        { "title": "UI/UX Fundamentals", "topics": ["UI Design Principles", "UX Design Principles", "Wireframing", "Prototyping", "Design Systems", "Typography", "Color Theory", "Responsive UI Design"] },
+        { "title": "Frontend Testing", "topics": ["Unit Testing", "Jest", "Vitest", "React Testing Library", "Browser DevTools", "End-to-End Testing"] }
+      ]
+    },
+    {
+      "id": "backend-development",
+      "title": "Backend Development",
+      "description": "Learn server-side programming, API development, databases, security and backend architecture.",
+      "modules": [
+        { "title": "Programming Fundamentals", "topics": ["Programming Concepts", "Object-Oriented Programming", "Data Structures", "Exception Handling", "Asynchronous Programming"] },
+        { "title": "Backend Languages", "topics": ["JavaScript", "TypeScript", "Python", "Java", "C#"] },
+        { "title": "Backend Runtime and Frameworks", "topics": ["Node.js", "Express.js", "NestJS", "Django", "Flask", "FastAPI", "Spring Boot"] },
+        { "title": "API Development", "topics": ["REST API", "GraphQL", "HTTP Methods", "HTTP Status Codes", "Routing", "Middleware", "API Validation", "API Versioning", "Pagination", "Rate Limiting"] },
+        { "title": "Database Management", "topics": ["DBMS Fundamentals", "SQL", "MySQL", "PostgreSQL", "MongoDB", "Redis", "Database Design", "Indexing", "Transactions", "Query Optimization"] },
+        { "title": "Authentication and Security", "topics": ["Authentication vs Authorization", "JWT", "OAuth 2.0", "OpenID Connect", "Sessions and Cookies", "Password Hashing", "Role-Based Access Control", "CORS", "CSRF", "SQL Injection", "OWASP Top 10"] },
+        { "title": "Backend Architecture", "topics": ["MVC Architecture", "Layered Architecture", "Clean Architecture", "Monolithic Architecture", "Microservices", "Event-Driven Architecture", "Message Queues"] },
+        { "title": "Backend Testing", "topics": ["Unit Testing", "Integration Testing", "API Testing", "Jest", "Pytest", "Postman"] },
+        { "title": "Backend Deployment", "topics": ["Linux", "Docker", "CI/CD", "AWS", "Logging", "Monitoring", "Production Deployment"] }
+      ]
+    },
+    {
+      "id": "system-design",
+      "title": "System Design",
+      "description": "Learn to design scalable, reliable and high-performance software systems.",
+      "modules": [
+        { "title": "System Design Fundamentals", "topics": ["What is System Design", "Functional Requirements", "Non-Functional Requirements", "Scalability", "Availability", "Reliability", "Maintainability", "Performance"] },
+        { "title": "Networking Fundamentals", "topics": ["HTTP and HTTPS", "TCP and UDP", "DNS", "IP Addressing", "Load Balancing", "Reverse Proxy"] },
+        { "title": "Architectural Concepts", "topics": ["Monolithic Architecture", "Microservices Architecture", "Client-Server Architecture", "Event-Driven Architecture", "Service-Oriented Architecture", "Serverless Architecture"] },
+        { "title": "Database Design", "topics": ["SQL vs NoSQL", "Database Indexing", "Database Replication", "Database Sharding", "Partitioning", "Normalization", "Denormalization"] },
+        { "title": "Distributed Systems", "topics": ["Distributed Computing", "CAP Theorem", "Consistency", "Availability", "Fault Tolerance", "Eventual Consistency", "Consensus Basics", "Distributed Transactions"] },
+        { "title": "Caching and Messaging", "topics": ["Caching Fundamentals", "Redis", "Content Delivery Networks", "Message Queues", "Apache Kafka", "RabbitMQ"] },
+        { "title": "Security and Reliability", "topics": ["Authentication", "Authorization", "Rate Limiting", "API Gateway", "Fault Recovery", "Disaster Recovery"] },
+        { "title": "High-Level Design", "topics": ["Architecture Diagrams", "Component Design", "Data Flow Design", "API Design", "Technology Selection"] },
+        { "title": "Low-Level Design", "topics": ["Object-Oriented Design", "SOLID Principles", "Design Patterns", "UML Diagrams", "Class Diagrams", "Sequence Diagrams"] },
+        { "title": "Real-World Case Studies", "topics": ["Design URL Shortener", "Design WhatsApp", "Design Instagram", "Design YouTube", "Design Netflix", "Design Uber", "Design E-commerce System", "Design Notification System"] }
+      ]
+    },
+    {
+      "id": "artificial-intelligence",
+      "title": "Artificial Intelligence",
+      "description": "Learn AI fundamentals, generative AI, large language models and AI application development.",
+      "modules": [
+        { "title": "AI Fundamentals", "topics": ["What is Artificial Intelligence", "History of AI", "Types of AI", "Narrow AI vs General AI", "Intelligent Agents", "Applications of AI"] },
+        { "title": "Mathematics for AI", "topics": ["Linear Algebra Basics", "Probability", "Statistics", "Calculus Fundamentals", "Optimization"] },
+        { "title": "Python for AI", "topics": ["Python Fundamentals", "NumPy", "Pandas", "Matplotlib", "Data Handling"] },
+        { "title": "Generative AI", "topics": ["What is Generative AI", "Large Language Models", "Tokens and Embeddings", "Transformer Architecture", "Prompt Engineering", "AI APIs", "Function Calling", "Structured Outputs", "Multimodal AI"] },
+        { "title": "LLM Application Development", "topics": ["LLM Integration", "Retrieval-Augmented Generation", "Vector Databases", "Semantic Search", "Chunking and Embeddings", "LangChain", "LlamaIndex", "AI Agents"] },
+        { "title": "AI Engineering", "topics": ["Model APIs", "AI Application Architecture", "Tool Calling", "Agent Workflows", "Guardrails", "Model Evaluation", "AI Security", "AI Deployment"] },
+        { "title": "AI Projects", "topics": ["AI Chatbot", "Document Question Answering", "AI Resume Analyzer", "AI Code Assistant", "AI Research Assistant"] }
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "title": "Machine Learning",
+      "description": "Learn machine learning algorithms, data preprocessing, model training, evaluation and deployment.",
+      "modules": [
+        { "title": "ML Fundamentals", "topics": ["What is Machine Learning", "Types of Machine Learning", "Supervised Learning", "Unsupervised Learning", "Reinforcement Learning", "ML Workflow"] },
+        { "title": "Mathematics for ML", "topics": ["Linear Algebra", "Probability", "Statistics", "Calculus", "Gradient Descent"] },
+        { "title": "Python for ML", "topics": ["Python Fundamentals", "NumPy", "Pandas", "Matplotlib", "Seaborn", "Scikit-learn"] },
+        { "title": "Data Preprocessing", "topics": ["Data Collection", "Data Cleaning", "Missing Values", "Outlier Detection", "Feature Engineering", "Feature Scaling", "Encoding", "Train-Test Split"] },
+        { "title": "Supervised Learning", "topics": ["Linear Regression", "Logistic Regression", "Decision Trees", "Random Forest", "Support Vector Machines", "K-Nearest Neighbors", "Naive Bayes", "Gradient Boosting"] },
+        { "title": "Unsupervised Learning", "topics": ["K-Means Clustering", "Hierarchical Clustering", "DBSCAN", "Principal Component Analysis", "Anomaly Detection"] },
+        { "title": "Model Evaluation", "topics": ["Accuracy", "Precision", "Recall", "F1 Score", "Confusion Matrix", "Cross Validation", "Overfitting", "Underfitting"] },
+        { "title": "Deep Learning", "topics": ["Neural Networks", "Perceptron", "Activation Functions", "Backpropagation", "Convolutional Neural Networks", "Recurrent Neural Networks", "LSTM", "Transformers"] },
+        { "title": "MLOps", "topics": ["Model Training Pipelines", "Model Deployment", "Model Monitoring", "Model Versioning", "MLflow", "Docker", "CI/CD for ML"] },
+        { "title": "ML Projects", "topics": ["House Price Prediction", "Spam Detection", "Customer Churn Prediction", "Recommendation System", "Image Classification"] }
+      ]
+    }
+  ]
+}

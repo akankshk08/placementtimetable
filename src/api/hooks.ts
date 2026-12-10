@@ -101,4 +101,4 @@ export const useReports = () =>
   useRows<DailyReport>("daily_reports", { order: [{ col: "day", asc: false }], limit: 400 });
 
 export const useTopics = () =>
-  useRows<Topic>("topics", { order: [{ col: "section" }, { col: "sort_order" }, { col: "name" }], limit: 300 });
+  useRows<Topic>("topics", { order: [{ col: "section" }, { col: "sort_order" }, { col: "name" }], limit: 1000 });

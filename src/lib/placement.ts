@@ -1,8 +1,27 @@
 import type { Section } from "../api/types";
 import type { IconName } from "../components/Icon";
+import curriculum from "./curriculum.json";
+
+export interface Module { title: string; topics: string[] }
+interface CurriculumSection { id: string; title: string; description: string; modules: Module[] }
+// curriculum.json ids → database section ids
+const CURRICULUM_IDS: Record<string, Section> = {
+  "web-development": "webdev", "frontend-development": "frontend", "backend-development": "backend",
+  "system-design": "system_design", "artificial-intelligence": "ai", "machine-learning": "ml",
+};
+const CURRICULUM = new Map<Section, CurriculumSection>(
+  (curriculum.sections as CurriculumSection[]).map((c) => [CURRICULUM_IDS[c.id], c]),
+);
 
 /** Every placement section the database accepts, with its suggested starter topics. */
-export interface SectionDef { id: Section; name: string; icon: IconName; topics: string[]; starter?: boolean }
+export interface SectionDef {
+  id: Section; name: string; icon: IconName; starter?: boolean;
+  /** Suggested topics without modules (used where no curriculum exists). */
+  topics: string[];
+  /** Full module-by-module curriculum from curriculum.json, when there is one. */
+  modules?: Module[];
+  description?: string;
+}
 
 export const SECTIONS: SectionDef[] = [
   { id: "dsa", name: "DSA", icon: "code", starter: true,
@@ -31,9 +50,29 @@ export const SECTIONS: SectionDef[] = [
     topics: ["Technical Interview Questions", "HR Questions", "Resume Preparation", "Project Explanation", "Mock Interviews"] },
 ];
 
+// Attach the curriculum: its modules replace the short suggestion list for those sections.
+for (const s of SECTIONS) {
+  const c = CURRICULUM.get(s.id);
+  if (c) { s.modules = c.modules; s.description = c.description; s.topics = c.modules.flatMap((m) => m.topics); }
+}
+
+/** Curriculum rows the user doesn't have yet (same module + same name, case-insensitive). */
+export function missingCurriculum(def: SectionDef, have: { module: string; name: string }[]) {
+  const key = (m: string, n: string) => `${m.trim().toLowerCase()}|${n.trim().toLowerCase()}`;
+  const owned = new Set(have.map((t) => key(t.module, t.name)));
+  const rows: { module: string; name: string; sort_order: number }[] = [];
+  let order = 0;
+  for (const m of def.modules ?? [{ title: "", topics: def.topics }])
+    for (const name of m.topics) {
+      if (!owned.has(key(m.title, name))) rows.push({ module: m.title, name, sort_order: order });
+      order++;
+    }
+  return rows;
+}
+
 export const sectionById = (id: Section) => SECTIONS.find((s) => s.id === id)!;
 
-/** A block is one card on the Placement page; "Software Basics" holds two sections. */
+/** A block is one card on the Placement page, holding one or more sections. */
 export interface Block { id: string; name: string; icon: IconName; sections: Section[] }
 export interface Group { id: string; name: string; blurb: string; blocks: Block[] }
 
@@ -46,7 +85,8 @@ export const PLACEMENT_GROUPS: Group[] = [
   {
     id: "cse", name: "CSE", blurb: "Computer science and engineering",
     blocks: [
-      { id: "basics", name: "Software Basics", icon: "code", sections: ["dsa", "core"] },
+      single("dsa"),
+      { id: "basics", name: "Software Basics", icon: "monitor", sections: ["core"] },
       ...(["fullstack", "backend", "frontend", "webdev", "devops", "system_design", "ai", "ml"] as Section[]).map(single),
     ],
   },

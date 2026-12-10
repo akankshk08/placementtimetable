@@ -3,10 +3,10 @@ import type { Topic } from "../../api/types";
 import { Field, Modal } from "../../components/ui";
 import { TopicInput, fieldErrors } from "../../lib/schemas";
 
-export function TopicForm({ topic, sectionName, busy, onSave, onClose }: {
-  topic?: Topic; sectionName: string; busy: boolean; onSave: (v: Record<string, unknown>) => void; onClose: () => void;
+export function TopicForm({ topic, sectionName, modules, busy, onSave, onClose }: {
+  topic?: Topic; sectionName: string; modules: string[]; busy: boolean; onSave: (v: Record<string, unknown>) => void; onClose: () => void;
 }) {
-  const [f, setF] = useState({ name: topic?.name ?? "", notes: topic?.notes ?? "", target_date: topic?.target_date ?? "" });
+  const [f, setF] = useState({ name: topic?.name ?? "", module: topic?.module ?? "", notes: topic?.notes ?? "", target_date: topic?.target_date ?? "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -20,6 +20,10 @@ export function TopicForm({ topic, sectionName, busy, onSave, onClose }: {
         <Field label="Topic name" error={errors.name}>
           <input value={f.name} maxLength={100} onChange={(e) => setF({ ...f, name: e.target.value })} />
         </Field>
+        <Field label="Module (optional)" hint="Groups the topic, e.g. HTML Fundamentals" error={errors.module}>
+          <input value={f.module} maxLength={80} list="module-options" onChange={(e) => setF({ ...f, module: e.target.value })} />
+        </Field>
+        <datalist id="module-options">{modules.map((m) => <option key={m} value={m} />)}</datalist>
         <Field label="Target completion date" error={errors.target_date}>
           <input type="date" value={f.target_date} onChange={(e) => setF({ ...f, target_date: e.target.value })} />
         </Field>

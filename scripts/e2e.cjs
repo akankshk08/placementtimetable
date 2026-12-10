@@ -142,16 +142,38 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   }
   await page.getByRole("link", { name: /Placement Prep/ }).click();
   await page.locator(".topic", { hasText: "Arrays" }).getByRole("button", { name: "Completed" }).click();
-  await page.locator('[data-section="dsa"]').getByText("1/10 done").waitFor();
-  await page.locator('a.mini-sec[href="#blk-basics"]').getByText("7%").waitFor();
-  assert(true, "placement: DSA shows 1/10 done and Software Basics (DSA + Core) shows 7%");
-  for (const name of ["Full Stack", "Backend", "Frontend", "Web Development", "DevOps", "System Design", "AI", "Machine Learning"])
+  await page.locator("#blk-dsa").getByText("1 completed").waitFor();
+  await page.locator('a.mini-sec[href="#blk-dsa"]').getByText("10%").waitFor();
+  await page.locator('a.mini-sec[href="#blk-basics"]').getByText("0%").waitFor();
+  assert(await page.locator('#blk-basics [data-section="dsa"]').count() === 0, "DSA is not inside Software Basics");
+  assert(true, "placement: DSA is its own section (1/10 = 10%), Software Basics holds Core (0%)");
+  for (const name of ["DSA", "Software Basics", "Full Stack", "Backend", "Frontend", "Web Development", "DevOps", "System Design", "AI", "Machine Learning"])
     assert(await page.locator(".block-card h3", { hasText: new RegExp(`^\\s*${name}$`) }).count() === 1, `CSE section "${name}" exists`);
   assert(await page.locator("#grp-other").isVisible(), "Other group (Aptitude, Interview) exists");
   await page.locator("#blk-devops").getByRole("button", { name: /Add 6 suggested topics/ }).click();
   await page.locator("#blk-devops .topic", { hasText: "Docker" }).waitFor();
   assert(await page.locator("#blk-devops .topic").count() === 6, "DevOps: suggested topics added once (6)");
   assert(await page.locator("#blk-devops").getByRole("button", { name: /suggested topics/ }).count() === 0, "suggested-topics button disappears so it can't duplicate");
+  // Curriculum: Web Development adds all 86 topics grouped into 9 modules, once.
+  const web = page.locator("#blk-webdev");
+  await web.getByRole("button", { name: /Add 86 curriculum topics/ }).click();
+  await web.locator("details.module").first().waitFor();
+  assert(await web.locator("details.module").count() === 9, "Web Development: 9 modules");
+  const fund = web.locator("details.module", { has: page.locator(".module-title", { hasText: /^Web Fundamentals$/ }) });
+  assert((await fund.locator(".module-meta").innerText()).trim() === "0/9", "Web Fundamentals module shows 0/9");
+  await fund.locator("summary").click();
+  await fund.locator(".topic", { hasText: "How the Internet Works" }).getByRole("button", { name: "Completed" }).click();
+  await fund.locator(".module-meta", { hasText: "1/9" }).waitFor();
+  assert(await web.locator(".topic").count() === 86, "Web Development: 86 topics added");
+  assert(await web.getByRole("button", { name: /curriculum topics|missing topics/ }).count() === 0, "curriculum button disappears when nothing is missing");
+  // A user topic with a custom module gets its own panel.
+  await web.getByRole("button", { name: "+ Add topic" }).first().click();
+  await page.locator(".modal").getByLabel("Topic name").fill("My portfolio site");
+  await page.getByLabel("Module (optional)").fill("My Extras");
+  await page.getByRole("button", { name: /^Save/ }).click();
+  await web.locator(".module-title", { hasText: /^My Extras$/ }).waitFor();
+  assert(true, "custom module topic shows in its own panel");
+  await page.screenshot({ path: `${OUT}/08b-placement-modules.png`, fullPage: false });
 
   console.log("mobile");
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

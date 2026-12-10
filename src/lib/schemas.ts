@@ -47,6 +47,7 @@ export const TaskInput = z
 export const TopicInput = z
   .object({
     name: z.string().trim().min(1, "Give the topic a name").max(100),
+    module: z.string().trim().max(80, "Keep the module name under 80 characters"),
     notes: z.string().max(2000),
     target_date: day.nullable(),
   })

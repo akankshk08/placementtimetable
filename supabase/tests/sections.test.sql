@@ -25,3 +25,22 @@ do $$ begin
 end $$;
 rollback;
 \echo 'SECTION TESTS PASSED'
+
+-- Modules + raised cap (migration 20261210120000)
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :'A', true);
+insert into public.topics (section, module, name) values ('webdev', 'HTML Fundamentals', 'Semantic HTML');
+insert into public.topics (section, name)
+  select 'ml', 'Topic ' || g from generate_series(1, 400) g;  -- above the old 300 cap
+do $$ begin
+  assert (select module from public.topics where name = 'Semantic HTML') = 'HTML Fundamentals', 'module not stored';
+  assert (select module from public.topics where name = 'Arrays') = '', 'existing topic got a module';
+  assert (select count(*) from public.topics) > 300, 'cap not raised';
+  begin
+    insert into public.topics (section, module, name) values ('ml', repeat('x', 81), 'Too long');
+    assert false, 'over-long module accepted';
+  exception when check_violation then null; end;
+end $$;
+rollback;
+\echo 'MODULE TESTS PASSED'
