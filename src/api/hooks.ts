@@ -87,6 +87,14 @@ export const useOverdueTasks = (day: string) =>
     limit: 200,
   });
 
+/** Tasks planned for an earlier day but ticked off today (shown under today's COMPLETED). */
+export const useLateCompletedTasks = (day: string) =>
+  useRows<Task>("tasks", {
+    filters: [["day", "lt", day], ["status", "eq", "completed"], ["completed_at", "gte", new Date(`${day}T00:00:00`).toISOString()]],
+    order: [{ col: "completed_at", asc: false }],
+    limit: 200,
+  });
+
 export const useSessions = (from: string, to: string) =>
   useRows<StudySession>("study_sessions", {
     filters: range(from, to),

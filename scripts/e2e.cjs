@@ -94,6 +94,19 @@ function assert(c, m) { if (!c) throw new Error("ASSERT: " + m); console.log("  
   await page.getByText(/moved to/).waitFor();
   assert(await page.locator(".lane-good .task").count() === 2, "2 tasks in COMPLETED");
   assert(await page.locator(".lane-bad").getByText("Mock HR answers").isVisible(), "rescheduled task stays visible as not completed");
+  // A task from an earlier day, finished today, shows under today's COMPLETED.
+  await page.getByRole("button", { name: "Previous day" }).click();
+  await page.getByLabel("New task").fill("Old graph problems");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByText("Old graph problems").waitFor();
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.locator(".lane-bad").getByText("Old graph problems").waitFor();
+  await page.getByRole("checkbox", { name: /Old graph problems/ }).click();
+  await page.locator(".lane-good").getByText("Old graph problems").waitFor();
+  assert(await page.locator(".lane-bad").getByText("Old graph problems").count() === 0, "earlier-day task finished today leaves NOT COMPLETED");
+  assert(await page.locator(".lane-good").getByText("Finished today from earlier days").isVisible(), "earlier-day task finished today shows under today's COMPLETED");
+  assert((await page.locator(".lane-good .count").innerText()).trim() === "3", "COMPLETED count includes it (3)");
+  assert(/2 of 4 tasks done/.test(await page.locator("main").innerText()), "today's progress still counts only today's tasks (2 of 4)");
   await page.screenshot({ path: `${OUT}/04-checklist.png`, fullPage: true });
 
   console.log("focus");

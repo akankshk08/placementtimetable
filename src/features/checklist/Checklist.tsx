@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { backend } from "../../api/backend";
-import { useCategories, useOverdueTasks, useTable, useTasks } from "../../api/hooks";
+import { useCategories, useLateCompletedTasks, useOverdueTasks, useTable, useTasks } from "../../api/hooks";
 import type { Task } from "../../api/types";
 import { DayNav } from "../../components/DayNav";
 import { useToast } from "../../components/Toast";
@@ -22,6 +22,7 @@ export function Checklist() {
   const cats = useCategories();
   const q = useTasks(day, day);
   const overdue = useOverdueTasks(todayDay);
+  const lateDoneQ = useLateCompletedTasks(todayDay);
   const { create, update, remove } = useTable<Task>("tasks");
   const qc = useQueryClient();
   const toast = useToast();
@@ -38,6 +39,8 @@ export function Checklist() {
   const inProgress = tasks.filter((t) => t.status === "in_progress");
   const notDone = tasks.filter((t) => t.status === "pending");
   const earlier = day === todayDay ? (overdue.data ?? []).slice().sort(byPriority) : [];
+  // Earlier-day tasks finished today: shown under COMPLETED today, still counted on their own day.
+  const lateDone = day === todayDay ? (lateDoneQ.data ?? []) : [];
   const pct = tasks.length ? Math.round((completed.length / tasks.length) * 100) : 0;
   const catOf = (id: string | null) => categories.find((c) => c.id === id);
   const deadlinePassed = (t: Task) => t.day < todayDay || (t.day === todayDay && !!t.deadline && timeToMinutes(t.deadline) < nowMinutes(now));
@@ -98,7 +101,7 @@ export function Checklist() {
       <ProgressBar value={pct} tone="good" label="Checklist completion" />
       <div className="card"><QuickAdd day={day} categories={categories} /></div>
 
-      {tasks.length === 0 && earlier.length === 0 ? (
+      {tasks.length === 0 && earlier.length === 0 && lateDone.length === 0 ? (
         <div className="card">
           <Empty icon="note" title="No tasks for this day yet">
             <p className="muted">Add 3–5 tasks you can actually finish. Small and done beats big and planned.</p>
@@ -122,8 +125,15 @@ export function Checklist() {
             {inProgress.length === 0 ? <p className="muted small">Press "Start" on a task to work on it.</p> : list(inProgress)}
           </section>
           <section className="card lane lane-good" aria-labelledby="lane-c">
-            <h2 id="lane-c"><span><span className="lane-dot dot-good" aria-hidden /> COMPLETED</span> <span className="count">{completed.length}</span></h2>
-            {completed.length === 0 ? <p className="muted small">Tick a task when it's truly done.</p> : list(completed)}
+            <h2 id="lane-c"><span><span className="lane-dot dot-good" aria-hidden /> COMPLETED</span> <span className="count">{completed.length + lateDone.length}</span></h2>
+            {completed.length === 0 && lateDone.length === 0 && <p className="muted small">Tick a task when it's truly done.</p>}
+            {list(completed)}
+            {lateDone.length > 0 && (
+              <>
+                <h3 className="small-title">Finished today from earlier days</h3>
+                {list(lateDone, true)}
+              </>
+            )}
           </section>
         </div>
       )}

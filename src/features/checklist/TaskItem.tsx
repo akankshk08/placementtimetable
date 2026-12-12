@@ -29,7 +29,7 @@ export function TaskItem({ t, cat, actions, showDay, overdueDeadline }: {
           <PriorityTag p={t.priority} />
           {t.est_minutes > 0 && <span className="muted"><Icon name="timer" size={13} /> {t.est_minutes} min</span>}
           {t.deadline && <span className={overdueDeadline && !done ? "c-bad" : "muted"}><Icon name="clock" size={13} /> by {fmtTime(t.deadline)}</span>}
-          {showDay && <span className="c-bad">From {fmtDay(t.day)}</span>}
+          {showDay && <span className={done ? "muted" : "c-bad"}>From {fmtDay(t.day)}</span>}
           {t.carried_to && <span className="muted">↪ moved to {fmtDay(t.carried_to)}</span>}
           {t.carried_from && <span className="muted">↩ carried forward</span>}
         </div>
